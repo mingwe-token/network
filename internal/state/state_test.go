@@ -3,7 +3,7 @@ package state
 import (
 	"testing"
 
-	"github.com/mingwe-token/network/internal/storage"
+	"github.com/mingwe-chain/mingwe/internal/storage"
 )
 
 func TestTransfer(t *testing.T) {

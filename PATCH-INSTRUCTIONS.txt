@@ -1,0 +1,17 @@
+MINGWE STATE CONSISTENCY + FIXED SUPPLY PATCH
+
+Overlay these files into the existing MINGWE project, preserving the directory
+structure and choosing Replace when prompted:
+- state/state.go
+- state/block.go
+- state/supply_invariant_test.go (new)
+- cmd/mingwe/main.go
+- abciapp/app.go
+- abciapp/app_test.go
+- docs/STATE-CONSISTENCY-FIX.md (new)
+
+This archive intentionally contains no database, wallet JSON/private key,
+backup, or generated runtime data.
+
+Back up the project's data directory before running the new code. Full test and
+build commands are listed in docs/STATE-CONSISTENCY-FIX.md.

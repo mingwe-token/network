@@ -1,0 +1,8 @@
+﻿{
+  "chain_id": "mingwe-dev-1",
+  "chain_name": "MINGWE Chain",
+  "native_denom": "uMINGWE",
+  "decimals": 6,
+  "genesis_time": 0,
+  "initial_balances": []
+}

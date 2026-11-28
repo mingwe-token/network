@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/cockroachdb/pebble"
-	"github.com/mingwe-token/network/internal/storage"
+	"github.com/mingwe-chain/mingwe/internal/storage"
 )
 
 type State struct {
@@ -114,4 +114,116 @@ func (s *State) Transfer(from, to string, amount, expectedNonce uint64) error {
 		{Key: balanceKey(to), Value: encodeUint64(recipientBalance + amount)},
 		{Key: nonceKey(from), Value: encodeUint64(nonce + 1)},
 	})
+}
+
+type TransferRequest struct {
+	From          string
+	To            string
+	Amount        uint64
+	ExpectedNonce uint64
+}
+
+func (s *State) ApplyTransfersWithEntries(transfers []TransferRequest, extraEntries []storage.Entry) error {
+	balances := make(map[string]uint64)
+	nonces := make(map[string]uint64)
+
+	loadBalance := func(address string) (uint64, error) {
+		if value, ok := balances[address]; ok {
+			return value, nil
+		}
+
+		value, err := s.GetBalance(address)
+		if err != nil {
+			return 0, err
+		}
+
+		balances[address] = value
+		return value, nil
+	}
+
+	loadNonce := func(address string) (uint64, error) {
+		if value, ok := nonces[address]; ok {
+			return value, nil
+		}
+
+		value, err := s.GetNonce(address)
+		if err != nil {
+			return 0, err
+		}
+
+		nonces[address] = value
+		return value, nil
+	}
+
+	for _, transfer := range transfers {
+		if transfer.From == transfer.To {
+			return fmt.Errorf("sender and recipient must be different")
+		}
+
+		if transfer.Amount == 0 {
+			return fmt.Errorf("amount must be greater than zero")
+		}
+
+		senderBalance, err := loadBalance(transfer.From)
+		if err != nil {
+			return err
+		}
+
+		senderNonce, err := loadNonce(transfer.From)
+		if err != nil {
+			return err
+		}
+
+		if senderNonce != transfer.ExpectedNonce {
+			return fmt.Errorf(
+				"invalid nonce for %s: expected %d, got %d",
+				transfer.From,
+				senderNonce,
+				transfer.ExpectedNonce,
+			)
+		}
+
+		if senderBalance < transfer.Amount {
+			return fmt.Errorf("insufficient balance")
+		}
+
+		recipientBalance, err := loadBalance(transfer.To)
+		if err != nil {
+			return err
+		}
+
+		if recipientBalance > ^uint64(0)-transfer.Amount {
+			return fmt.Errorf("recipient balance overflow")
+		}
+
+		if senderNonce == ^uint64(0) {
+			return fmt.Errorf("nonce overflow")
+		}
+
+		balances[transfer.From] = senderBalance - transfer.Amount
+		balances[transfer.To] = recipientBalance + transfer.Amount
+		nonces[transfer.From] = senderNonce + 1
+	}
+
+	entries := make([]storage.Entry, 0, len(balances)+len(nonces))
+
+	for address, balance := range balances {
+		entries = append(entries, storage.Entry{
+			Key:   balanceKey(address),
+			Value: encodeUint64(balance),
+		})
+	}
+
+	for address, nonce := range nonces {
+		entries = append(entries, storage.Entry{
+			Key:   nonceKey(address),
+			Value: encodeUint64(nonce),
+		})
+	}
+
+	entries = append(entries, extraEntries...)
+	return s.db.SetBatch(entries)
+}
+func (s *State) ApplyTransfers(transfers []TransferRequest) error {
+	return s.ApplyTransfersWithEntries(transfers, nil)
 }

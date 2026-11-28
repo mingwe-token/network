@@ -1,0 +1,21 @@
+[Unit]
+Description=MINGWE Chain ABCI application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mingwe
+Group=mingwe
+WorkingDirectory=/opt/mingwe
+ExecStart=/opt/mingwe/bin/mingwe-abci -data-dir /var/lib/mingwe/abci-state -genesis /opt/mingwe/config/genesis.json -listen tcp://127.0.0.1:26658
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/mingwe
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
