@@ -4,33 +4,34 @@ import (
 "fmt"
 "log"
 
+"github.com/mingwe-token/network/internal/state"
 "github.com/mingwe-token/network/internal/storage"
 )
 
 func main() {
-fmt.Println("MINGWE Chain")
-fmt.Println("Native Coin: MINGWE")
-fmt.Println("Chain ID: mingwe-dev-1")
-
 db, err := storage.Open("data/node.db")
 if err != nil {
-log.Fatal("Database error:", err)
+log.Fatal(err)
 }
 defer db.Close()
 
-key := []byte("node/status")
-value := []byte("initialized")
+chainState := state.New(db)
+address := "mingwe1devwallet"
 
-if err := db.Set(key, value); err != nil {
-log.Fatal("Write error:", err)
-}
-
-stored, err := db.Get(key)
+balance, err := chainState.GetBalance(address)
 if err != nil {
-log.Fatal("Read error:", err)
+log.Fatal(err)
 }
 
-fmt.Println("Database: PebbleDB")
-fmt.Println("Node status:", string(stored))
-fmt.Println("Database path: data/node.db")
+nonce, err := chainState.GetNonce(address)
+if err != nil {
+log.Fatal(err)
+}
+
+fmt.Println("MINGWE Chain")
+fmt.Println("Chain ID: mingwe-dev-1")
+fmt.Println("Address:", address)
+fmt.Println("Balance:", balance, "uMINGWE")
+fmt.Println("Nonce:", nonce)
+fmt.Println("State: loaded from database")
 }
