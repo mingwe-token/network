@@ -1,0 +1,26 @@
+MINGWE ONLINE DEVNET CODE PACK
+=============================
+
+This archive is a source overlay on the uploaded mingwe-chainn snapshot.
+
+Added:
+- cmd/mingwe-nodecheck: read-only CometBFT health/status/chain/sync/peer checker
+- tests for successful check and chain-ID mismatch
+- deploy/systemd: ABCI and CometBFT service units with ABCI loopback binding
+- deploy/scripts/install-systemd.sh: installs service units only; it does not initialize or reset chain state
+- docs/ONLINE-DEVNET.md: build, VPS deployment, network safety, transfer smoke test and public-testnet gate
+
+Preserved:
+- Existing chain source and dependencies
+- Existing chain ID, genesis allocations, tokenomics and fixed supply
+- Existing wallet and local database files are NOT included in this archive and are NOT overwritten
+- Existing consensus/app architecture is not silently redesigned
+
+Apply:
+1. Make a backup of the current MINGWE working directory.
+2. Extract this archive into the repository root, preserving folders.
+3. Review docs/ONLINE-DEVNET.md.
+4. Run the full Go 1.26 test/vet/build suite on your development machine.
+
+This pack is operational scaffolding for an online development node, not a claim
+that a public multi-validator testnet or mainnet is complete.

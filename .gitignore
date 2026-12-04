@@ -1,0 +1,26 @@
+# Database and runtime data
+data/
+data-backup-*/
+data-migration-test/
+
+# Wallet and secrets
+wallet.json
+wallet-*.json
+*.key
+*.pem
+
+# Build artifacts
+*.exe
+*.test
+*.out
+
+# Local environment
+.env
+
+# Local database backups - keep out of Git
+/backup-genesis-*/
+/backup-recovery-test-*/
+# Local audit archives and generated source packages
+*.7z
+*.zip
+/audit-output/

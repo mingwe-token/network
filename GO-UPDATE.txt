@@ -1,0 +1,10 @@
+MINGWE Go source update only
+
+Added read-only CometBFT RPC smoke checker:
+  go run ./cmd/mingwe-nodecheck
+  go run ./cmd/mingwe-nodecheck -rpc http://127.0.0.1:26657 -chain-id mingwe-dev-1
+  go run ./cmd/mingwe-nodecheck -min-peers 3 -require-synced
+
+Copy cmd/mingwe-nodecheck into the current MINGWE repository root.
+This patch contains Go source and tests only. No genesis, wallet, database,
+tokenomics, Go module dependency, systemd, or deployment files are changed.

@@ -1,0 +1,13 @@
+{
+  "chain_id": "mingwe-dev-1",
+  "native_denom": "umingwe",
+  "decimals": 6,
+  "fixed_supply": "1000000000000",
+  "consensus": "cometbft",
+  "monetary_policy": {
+    "inflation": 0,
+    "mint_staking_rewards": false,
+    "validator_rewards": "transaction_fees"
+  },
+  "initial_validators": []
+}

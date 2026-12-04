@@ -1,0 +1,22 @@
+[Unit]
+Description=MINGWE CometBFT consensus node
+Requires=mingwe-abci.service
+After=mingwe-abci.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mingwe
+Group=mingwe
+WorkingDirectory=/opt/mingwe
+ExecStart=/usr/local/bin/cometbft node --home /var/lib/mingwe/comet --proxy_app=tcp://127.0.0.1:26658
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/mingwe
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
